@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEVERSOON.CC</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pink: #ff2e88;
+    --pink-light: #ff6bb5;
+    --pink-dark: #b3005e;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,46,136,0.28);
+  }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,46,136,0.18), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255,46,136,0.12), transparent 45%),
+      linear-gradient(160deg, #050507 0%, #0d0a10 45%, #150812 100%);
+    min-height: 100vh;
+    color: #f4f4f8;
+    padding: 20px;
+  }
+  .corner-brand {
+    position: fixed; top: 15px; left: 15px; z-index: 500;
+    display: inline-flex; flex-direction: row; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .corner-logo { width: 46px; height: 46px; border-radius: 50%; display: block; }
+  .corner-title {
+    font-size: 15px; font-weight: 800; letter-spacing: 2px; color: #fff;
+    background: rgba(10,10,14,0.75); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 11px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  .card {
+    background: var(--card); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 22px;
+    padding: 30px; box-shadow: 0 24px 70px rgba(0,0,0,0.75);
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 26px; margin-bottom: 8px; text-align: center; }
+  p.sub { color: #9b93a3; font-size: 13px; margin-bottom: 25px; text-align: center; }
+  input[type="text"], textarea, select {
+    width: 100%; padding: 14px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.45); color: #fff; font-size: 16px;
+    outline: none; font-family: inherit;
+  }
+  button {
+    padding: 12px 20px; border: none; border-radius: 12px;
+    background: linear-gradient(90deg, var(--pink-dark), var(--pink), var(--pink-light));
+    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .full { width: 100%; margin-top: 18px; }
+  .error { color: #ff5470; font-size: 14px; margin-top: 12px; min-height: 18px; text-align: center; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 10px 18px; border-radius: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: #c9c9d4; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: linear-gradient(90deg, var(--pink-dark), var(--pink)); color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .badge.ordinary { background: #2a2a33; color: #c9c9d4; }
+  .badge.moderator { background: #12b886; color: #fff; }
+  .badge.creator { background: var(--pink-dark); color: #fff; }
+  .badge.hero { background: linear-gradient(90deg,#ffb703,var(--pink)); color:#1a0010; }
+  .info-row {
+    background: rgba(0,0,0,0.35); padding: 12px 15px; border-radius: 12px;
+    margin-bottom: 10px; font-size: 14px; display: flex; justify-content: space-between;
+  }
+  .info-row span:first-child { color: #9b93a3; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #1c1c24;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; }
+  .avatar-lg { width: 90px; height: 90px; font-size: 32px; }
+  .profile-avatar-wrap { text-align: center; margin-bottom: 15px; }
+  .avatar-upload-btn {
+    display: inline-block; margin-top: 10px; padding: 8px 16px; border-radius: 10px;
+    background: rgba(255,46,136,0.1); border: 1px solid var(--border); cursor: pointer; font-size: 13px;
+  }
+  .avatar-upload-btn input { display: none; }
+  .nick-box, .admin-box { background: rgba(0,0,0,0.35); border-radius: 14px; padding: 15px; margin-bottom: 15px; }
+  .nick-box label, .admin-box label { display: block; font-size: 13px; color: #9b93a3; margin-bottom: 8px; }
+  .nick-row { display: flex; gap: 8px; }
+  .nick-row input { flex: 1; }
+  .admin-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .admin-row input, .admin-row select { flex: 1; min-width: 120px; padding: 10px; font-size: 14px; }
+  .msg { font-size: 13px; margin-top: 6px; min-height: 16px; }
+  .msg.ok { color: #ff6bb5; } .msg.bad { color: #ff5470; }
+  .post { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .post-head { display: flex; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+  .post-author-wrap { display: flex; align-items: center; gap: 10px; }
+  .post-author { font-weight: 700; font-size: 14px; }
+  .post-time { color: #7d7686; font-size: 12px; }
+  .post-text { margin: 8px 0; white-space: pre-wrap; padding-left: 50px; }
+  .post-attachments { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 50px; }
+  .attachment img { max-width: 220px; border-radius: 10px; cursor: pointer; display: block; }
+  .attachment a { color: var(--pink-light); font-size: 13px; }
+  .post-actions { padding-left: 50px; margin-top: 8px; }
+  .post-actions button { padding: 6px 12px; font-size: 12px; background: rgba(255,46,136,0.12); }
+  .file-label {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px;
+    border-radius: 12px; background: rgba(255,46,136,0.08);
+    border: 1px solid var(--border); cursor: pointer; font-size: 14px;
+  }
+  .file-label input { display: none; }
+  .dm-layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+  @media (max-width: 700px) { .dm-layout { grid-template-columns: 1fr; } }
+  .dm-users { background: rgba(0,0,0,0.35); border-radius: 14px; padding: 10px; max-height: 460px; overflow-y: auto; }
+  .dm-user { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; cursor: pointer; }
+  .dm-user:hover, .dm-user.active { background: rgba(255,46,136,0.18); }
+  .dm-user-name { font-size: 13px; font-weight: 600; }
+  .dm-chat { background: rgba(0,0,0,0.35); border-radius: 14px; display: flex; flex-direction: column; min-height: 460px; }
+  .dm-chat-head { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 700; }
+  .dm-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 320px; }
+  .dm-msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+  .dm-msg.mine { align-self: flex-end; background: linear-gradient(90deg, var(--pink-dark), var(--pink)); }
+  .dm-msg.theirs { align-self: flex-start; background: rgba(255,255,255,0.08); }
+  .dm-input-row { display: flex; gap: 8px; padding: 10px; border-top: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap; }
+  .dm-input-row textarea { flex: 1; min-height: 44px; }
+  .download-box { text-align: center; padding: 30px 10px; }
+  .download-btn {
+    display: inline-block; padding: 16px 40px; border-radius: 14px;
+    background: linear-gradient(90deg, var(--pink-dark), var(--pink), var(--pink-light));
+    color: #fff; font-size: 18px; font-weight: 800; text-decoration: none;
+  }
+  #loginView, #appView { display: none; }
+  #loginView.active, #appView.active { display: block; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+  .modal.open { display: flex; }
+  .modal img { max-width: 95%; max-height: 95%; border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<a class="corner-brand" href="https://neversooninfo.netlify.app/#rules" target="_blank">
+  <svg class="corner-logo" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="47" fill="#1a1030" stroke="#8b5cf6" stroke-width="6"/>
+    <text x="50" y="63" text-anchor="middle" font-family="Arial Black" font-size="40" font-weight="900" fill="#c9a8ff">NS</text>
+  </svg>
+  <span class="corner-title">NEVERSOON.CC</span>
+</a>
+
+<div class="container">
+  <div class="card active" id="loginView">
+    <h1>🔐 Вход по инвайту</h1>
+    <p class="sub">Введите код приглашения</p>
+    <input id="codeInput" type="text" placeholder="Код">
+    <button class="full" onclick="doLogin()">Войти</button>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div id="appView">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="forum" onclick="switchTab('forum')">💬 Форум</button>
+      <button class="tab-btn" data-tab="dm" onclick="switchTab('dm')">✉️ ЛС</button>
+      <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">👤 Профиль</button>
+      <button class="tab-btn" data-tab="download" onclick="switchTab('download')">⬇️ Скачать лаунчер</button>
+      <button class="tab-btn" style="margin-left:auto;background:#1a1a22;" onclick="logout()">Выйти</button>
+    </div>
+
+    <!-- ФОРУМ -->
+    <div class="card tab-content active" id="tab-forum">
+      <textarea id="postText" placeholder="Напишите сообщение..."></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+        <label class="file-label">📎 Файлы <input type="file" id="postFiles" multiple></label>
+        <button onclick="publishPost()" style="margin-left:auto;">Опубликовать</button>
+      </div>
+      <div class="error" id="postError"></div>
+      <div id="posts" style="margin-top:20px;"></div>
+    </div>
+
+    <!-- ЛС -->
+    <div class="card tab-content" id="tab-dm">
+      <div class="dm-layout">
+        <div class="dm-users" id="dmUsers"></div>
+        <div class="dm-chat">
+          <div class="dm-chat-head" id="dmChatHead">Выберите игрока</div>
+          <div class="dm-messages" id="dmMessages"></div>
+          <div class="dm-input-row" id="dmInputRow" style="display:none;">
+            <label class="file-label">📎 <input type="file" id="dmFiles" multiple></label>
+            <textarea id="dmText" placeholder="Сообщение..."></textarea>
+            <button onclick="sendDm()">Отправить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРОФИЛЬ -->
+    <div class="card tab-content" id="tab-profile">
+      <div class="profile-avatar-wrap">
+        <div id="profileAvatar"></div>
+        <label class="avatar-upload-btn">📷 Загрузить аватарку (PNG/JPG)
+          <input type="file" id="avatarInput" accept="image/png,image/jpeg">
+        </label>
+        <div class="error" id="avatarError"></div>
+      </div>
+      <h2 id="accName" style="text-align:center;"></h2>
+      <div style="text-align:center;margin-bottom:15px;"><span id="badge" class="badge"></span></div>
+      <div class="nick-box">
+        <label>Изменить ник</label>
+        <div class="nick-row">
+          <input id="nickInput" type="text" placeholder="Новый ник" maxlength="24">
+          <button onclick="saveNick()">Сохранить</button>
+        </div>
+        <div class="msg" id="nickMsg"></div>
+      </div>
+      <div class="admin-box" id="adminBox" style="display:none;">
+        <div class="admin-row" id="permInvite" style="display:none;">
+          <input id="newInviteCode" placeholder="Новый инвайт">
+          <button onclick="createInvite()">Создать инвайт</button>
+        </div>
+        <div class="admin-row" id="permAssign" style="display:none;">
+          <input id="assignTargetId" placeholder="ID">
+          <select id="assignRole">
+            <option value="ordinary">Обычный</option>
+            <option value="moderator">Модератор</option>
+            <option value="hero">HEROV</option>
+            <option value="creator">Создатель</option>
+          </select>
+          <button onclick="assignPlayer()">Назначить</button>
+        </div>
+        <div class="admin-row" id="permTag" style="display:none;">
+          <input id="tagTargetId" placeholder="ID">
+          <input id="tagValue" placeholder="Тег">
+          <button onclick="giveTag()">Выдать тег</button>
+        </div>
+        <div class="msg" id="adminMsg"></div>
+      </div>
+      <div class="info-row"><span>ID</span><span id="accId"></span></div>
+      <div class="info-row"><span>Тег</span><span id="accTag"></span></div>
+      <div class="info-row"><span>Права</span><span id="accRights"></span></div>
+      <div class="info-row"><span>Роль</span><span id="accRole"></span></div>
+    </div>
+
+    <!-- СКАЧАТЬ -->
+    <div class="card tab-content" id="tab-download">
+      <div class="download-box">
+        <div style="font-size:64px;margin-bottom:16px;">🚀</div>
+        <h3>Скачать лаунчер</h3>
+        <p class="sub">Нажмите на кнопку ниже</p>
+        <a class="download-btn" href="https://drive.google.com/file/d/1puhmkYF0NYdlsxAlv0yvD37a0wrejQoC/view?usp=sharing" target="_blank">⬇️ Скачать</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="closeModal()"><img id="modalImg" src=""></div>
+
+<script>
+  const API = ""; // тот же адрес
+  let me = null;
+  let perms = {};
+  let dmTargetId = null;
+  let allAccounts = [];
+
+  const roleLabels = { ordinary: "Обычный", moderator: "МОДЕРАТОР", creator: "СОЗДАТЕЛЬ", hero: "HEROV ⭐" };
+
+  async function api(url, opts = {}) {
+    const res = await fetch(API + url, opts);
+    return res.json();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab-content").forEach(e => e.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(e => e.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    document.querySelector('.tab-btn[data-tab="' + name + '"]').classList.add("active");
+    if (name === "forum") renderPosts();
+    if (name === "dm") renderDmUsers();
+  }
+
+  async function doLogin() {
+    const code = document.getElementById("codeInput").value;
+    const err = document.getElementById("error");
+    err.textContent = "";
+    const data = await api("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code })
+    });
+    if (data.error) { err.textContent = "❌ " + data.error; return; }
+    me = data.account;
+    perms = data.permissions;
+    localStorage.setItem("inviteCode", code);
+    showApp();
+  }
+
+  async function showApp() {
+    document.getElementById("loginView").classList.remove("active");
+    document.getElementById("appView").classList.add("active");
+    await loadAccounts();
+    fillProfile();
+    setupPermissionsUI();
+    renderPosts();
+  }
+
+  async function loadAccounts() {
+    allAccounts = await api("/api/accounts");
+  }
+
+  function fillProfile() {
+    document.getElementById("accName").textContent = me.displayName || me.name;
+    document.getElementById("accId").textContent = me.id;
+    document.getElementById("accTag").textContent = me.tag;
+    document.getElementById("accRights").textContent = me.rights;
+    document.getElementById("accRole").textContent = roleLabels[me.role];
+    document.getElementById("badge").textContent = roleLabels[me.role];
+    document.getElementById("badge").className = "badge " + me.role;
+    document.getElementById("nickInput").value = me.displayName || me.name;
+    const av = document.getElementById("profileAvatar");
+    if (me.avatar) av.innerHTML = `<img class="avatar avatar-lg" src="${me.avatar}">`;
+    else av.innerHTML = `<div class="avatar avatar-lg">${(me.displayName || me.name).replace(/^Аккаунт #/, "").charAt(0)}</div>`;
+  }
+
+  function setupPermissionsUI() {
+    document.getElementById("adminBox").style.display =
+      (perms.invite || perms.assign || perms.tag) ? "block" : "none";
+    document.getElementById("permInvite").style.display = perms.invite ? "flex" : "none";
+    document.getElementById("permAssign").style.display = perms.assign ? "flex" : "none";
+    document.getElementById("permTag").style.display = perms.tag ? "flex" : "none";
+  }
+
+  function logout() {
+    localStorage.removeItem("inviteCode");
+    location.reload();
+  }
+
+  async function saveNick() {
+    const nick = document.getElementById("nickInput").value.trim();
+    const msg = document.getElementById("nickMsg");
+    msg.textContent = "";
+    const data = await api("/api/nick", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: me.id, nick })
+    });
+    if (data.error) { msg.textContent = "❌ " + data.error; msg.className = "msg bad"; return; }
+    me.displayName = nick;
+    fillProfile();
+    renderPosts();
+    msg.textContent = "✅ Ник сохранён";
+    msg.className = "msg ok";
+  }
+
+  document.getElementById("avatarInput").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    const err = document.getElementById("avatarError");
+    err.textContent = "";
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("avatar", file);
+    fd.append("accountId", me.id);
+    const data = await api("/api/avatar", { method: "POST", body: fd });
+    if (data.error) { err.textContent = "❌ " + data.error; return; }
+    me.avatar = data.url;
+    fillProfile();
+    renderPosts();
+  });
+
+  async function publishPost() {
+    const text = document.getElementById("postText").value.trim();
+    const files = document.getElementById("postFiles").files;
+    const err = document.getElementById("postError");
+    err.textContent = "";
+    if (!text && files.length === 0) { err.textContent = "Пустой пост"; return; }
+    const fd = new FormData();
+    fd.append("authorId", me.id);
+    fd.append("text", text);
+    for (let f of files) fd.append("attachments", f);
+    const data = await api("/api/posts", { method: "POST", body: fd });
+    if (data.error) { err.textContent = "❌ " + data.error; return; }
+    document.getElementById("postText").value = "";
+    document.getElementById("postFiles").value = "";
+    renderPosts();
+  }
+
+  async function renderPosts() {
+    const posts = await api("/api/posts");
+    await loadAccounts();
+    const box = document.getElementById("posts");
+    box.innerHTML = "";
+    if (!posts.length) { box.innerHTML = '<p style="text-align:center;color:#7d7686;">Пока нет постов</p>'; return; }
+    posts.forEach(p => {
+      const acc = allAccounts.find(a => a.id === p.author_id);
+      const av = acc && acc.avatar ? `<img class="avatar" src="${acc.avatar}">` : `<div class="avatar">${(p.author_name || "?").charAt(0)}</div>`;
+      const div = document.createElement("div");
+      div.className = "post";
+      div.innerHTML = `
+        <div class="post-head">
+          <div class="post-author-wrap">${av}<div class="post-author">${escapeHtml(p.author_name)} <span class="badge ${p.author_role}">${roleLabels[p.author_role]}</span></div></div>
+          <div class="post-time">${escapeHtml(p.time)}</div>
+        </div>
+        ${p.text ? `<div class="post-text">${escapeHtml(p.text)}</div>` : ""}
+        ${p.attachments.length ? `<div class="post-attachments">${p.attachments.map(a =>
+          a.isImage ? `<div class="attachment"><img src="${a.url}" onclick="openModal('${a.url}')"></div>`
+                    : `<div class="attachment"><a href="${a.url}" target="_blank">📎 ${escapeHtml(a.name)}</a></div>`
+        ).join("")}</div>` : ""}
+        ${(perms.delete || me.id === p.author_id) ? `<div class="post-actions"><button onclick="deletePost(${p.id})">🗑 Удалить</button></div>` : ""}
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  async function deletePost(id) {
+    await api("/api/posts/" + id, { method: "DELETE" });
+    renderPosts();
+  }
+
+  async function renderDmUsers() {
+    await loadAccounts();
+    const box = document.getElementById("dmUsers");
+    box.innerHTML = "";
+    allAccounts.filter(a => a.id !== me.id).forEach(acc => {
+      const div = document.createElement("div");
+      div.className = "dm-user" + (dmTargetId === acc.id ? " active" : "");
+      div.innerHTML = `${acc.avatar ? `<img class="avatar" src="${acc.avatar}">` : `<div class="avatar">${(acc.displayName || acc.name).charAt(0)}</div>`}
+        <div class="dm-user-name">${escapeHtml(acc.displayName || acc.name)}</div>`;
+      div.onclick = () => openDm(acc.id);
+      box.appendChild(div);
+    });
+  }
+
+  async function openDm(id) {
+    dmTargetId = id;
+    const target = allAccounts.find(a => a.id === id);
+    document.getElementById("dmChatHead").textContent = "Чат с " + (target ? target.displayName || target.name : "игроком");
+    document.getElementById("dmInputRow").style.display = "flex";
+    renderDmUsers();
+    await renderDmMessages();
+  }
+
+  async function renderDmMessages() {
+    if (!dmTargetId) return;
+    const msgs = await api(`/api/dm/${me.id}/${dmTargetId}`);
+    const box = document.getElementById("dmMessages");
+    box.innerHTML = "";
+    msgs.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "dm-msg " + (m.from_id === me.id ? "mine" : "theirs");
+      div.innerHTML = `${escapeHtml(m.text || "")}
+        ${m.attachments.length ? m.attachments.map(a =>
+          a.isImage ? `<div><img src="${a.url}" style="max-width:140px;border-radius:8px;margin-top:6px;" onclick="openModal('${a.url}')"></div>`
+                    : `<div><a href="${a.url}" target="_blank" style="color:#fff;">📎 ${escapeHtml(a.name)}</a></div>`
+        ).join("") : ""}
+        <div style="font-size:10px;opacity:.6;margin-top:4px;">${escapeHtml(m.time)}</div>`;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendDm() {
+    if (!dmTargetId) return;
+    const text = document.getElementById("dmText").value.trim();
+    const files = document.getElementById("dmFiles").files;
+    if (!text && files.length === 0) return;
+    const fd = new FormData();
+    fd.append("fromId", me.id);
+    fd.append("toId", dmTargetId);
+    fd.append("text", text);
+    for (let f of files) fd.append("attachments", f);
+    await api("/api/dm", { method: "POST", body: fd });
+    document.getElementById("dmText").value = "";
+    document.getElementById("dmFiles").value = "";
+    renderDmMessages();
+  }
+
+  async function createInvite() {
+    const code = document.getElementById("newInviteCode").value.trim();
+    const msg = document.getElementById("adminMsg");
+    const data = await api("/api/admin/invite", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adminId: me.id, code })
+    });
+    msg.textContent = data.error ? "❌ " + data.error : "✅ Инвайт создан";
+    msg.className = "msg " + (data.error ? "bad" : "ok");
+    if (!data.error) document.getElementById("newInviteCode").value = "";
+    loadAccounts();
+  }
+
+  async function assignPlayer() {
+    const targetId = document.getElementById("assignTargetId").value;
+    const role = document.getElementById("assignRole").value;
+    const msg = document.getElementById("adminMsg");
+    const data = await api("/api/admin/role", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adminId: me.id, targetId, role })
+    });
+    msg.textContent = data.error ? "❌ " + data.error : "✅ Роль назначена";
+    msg.className = "msg " + (data.error ? "bad" : "ok");
+    loadAccounts();
+  }
+
+  async function giveTag() {
+    const targetId = document.getElementById("tagTargetId").value;
+    const tag = document.getElementById("tagValue").value.trim();
+    const msg = document.getElementById("adminMsg");
+    const data = await api("/api/admin/tag", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adminId: me.id, targetId, tag })
+    });
+    msg.textContent = data.error ? "❌ " + data.error : "✅ Тег выдан";
+    msg.className = "msg " + (data.error ? "bad" : "ok");
+    loadAccounts();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function openModal(src) { document.getElementById("modalImg").src = src; document.getElementById("modal").classList.add("open"); }
+  function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+  window.addEventListener("load", async () => {
+    const saved = localStorage.getItem("inviteCode");
+    if (saved) {
+      const data = await api("/api/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: saved })
+      });
+      if (!data.error) { me = data.account; perms = data.permissions; showApp(); }
+    }
+  });
+</script>
+</body>
+</html>
